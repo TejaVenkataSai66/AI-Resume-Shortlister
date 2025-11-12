@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Shortlister</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>🤖 AI-Powered Resume Shortlister</h1>
+        <p>Upload resumes (PDF, DOCX, TXT) and paste a job description to get an instant compatibility score.</p>
+
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            <div class="flash-messages">
+              {% for message in messages %}
+                <div class="flash-message">{{ message }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        <form action="/" method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label for="job_description">Job Description</label>
+                <textarea name="job_description" id="job_description" rows="10" 
+                          placeholder="Paste the full job description here..." required>{{ jd or '' }}</textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="resumes">Upload Resumes</label>
+                <input type="file" name="resumes" id="resumes" multiple required>
+            </div>
+            
+            <div class="form-group">
+                <button type="submit" class="btn">Rank Resumes</button>
+            </div>
+        </form>
+
+        {% if results is not none %}
+            <div class="results-container">
+                <h2>🏆 Ranked Results</h2>
+                {% if results %}
+                    <ul class="results-list">
+                        {% for result in results %}
+                            <li>
+                                <span class="filename">{{ result.filename }}</span>
+                                <span class="score" style="color: {% if result.score > 70 %}green{% elif result.score > 40 %}orange{% else %}red{% endif %};">
+                                    {{ "%.2f"|format(result.score) }}%
+                                </span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No valid resumes were processed or matched.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>
